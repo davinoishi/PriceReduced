@@ -13,10 +13,35 @@ APP_DIR=/root/PriceMonitorApp
 DEST=/mnt/backups/pricemonitor
 KEEP=30
 STAMP=$(date +%Y%m%d-%H%M%S)
+# A copy of the last status that survives a missing drive (the one on the drive can't).
+LOCAL_STATUS=/var/lib/pricemonitor-backup/last-status.txt
+
+# Report the result to the nagi-heartbeat Worker, which Kuma polls
+# (check pi5ai2-pm-backup, 26 h window). pi5-ai2 is on guest Wi-Fi and can't reach
+# Kuma itself. Never fails the backup: no token or no network just logs and moves on.
+HB_URL=https://nagi-heartbeat.davin-o.workers.dev/beat
+HB_TOKEN_FILE=/etc/pricemonitor-backup/hb.token
+beat() {  # beat up|down "message"
+    [ -r "$HB_TOKEN_FILE" ] || { logger -t pricemonitor-backup "beat skipped: no $HB_TOKEN_FILE"; return 0; }
+    local body code
+    body=$(python3 -c 'import json,sys; print(json.dumps({"checks":{"pi5ai2-pm-backup":{"status":sys.argv[1],"msg":sys.argv[2][:200]}}}))' "$1" "$2") || return 0
+    code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 --retry 3 --retry-delay 10 \
+        -H "Authorization: Bearer $(cat "$HB_TOKEN_FILE")" -H 'Content-Type: application/json' \
+        --data "$body" "$HB_URL") || code="curl error"
+    [ "$code" = "200" ] || logger -t pricemonitor-backup "beat not accepted: $code"
+    return 0
+}
+
+status() {  # status "line": write it locally and, when the drive is there, on the drive
+    mkdir -p "$(dirname "$LOCAL_STATUS")" && echo "$1" > "$LOCAL_STATUS"
+    [ -d "$DEST" ] && echo "$1" > "$DEST/last-status.txt" 2>/dev/null
+    return 0
+}
 
 fail() {
-    echo "FAILED $STAMP: $1" > "$DEST/last-status.txt" 2>/dev/null
+    status "FAILED $STAMP: $1"
     logger -t pricemonitor-backup "FAILED: $1"
+    beat down "FAILED $STAMP: $1"
     exit 1
 }
 
@@ -46,5 +71,6 @@ cp "$APP_DIR/docker-compose.yml" "$DEST/docker-compose-snapshot.yml" 2>/dev/null
 ls -1t "$DEST"/prices-*.db.gz 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f
 
 SIZE=$(du -h "$DEST/prices-$STAMP.db.gz" | cut -f1)
-echo "OK $STAMP: $ITEMS items, $POINTS price points, $SIZE" > "$DEST/last-status.txt"
+status "OK $STAMP: $ITEMS items, $POINTS price points, $SIZE"
 logger -t pricemonitor-backup "OK: prices-$STAMP.db.gz ($ITEMS items, $POINTS points, $SIZE)"
+beat up "OK $STAMP: $ITEMS items, $POINTS price points, $SIZE"

@@ -18,8 +18,17 @@ Nightly at 03:30 (America/Vancouver) a systemd timer runs
 .backup` of `prices.db`, integrity-checked, gzipped to
 `/mnt/backups/pricemonitor/` (ext4 USB drive, fstab `nofail` mount), rotated
 to the newest 30. `.env` and `docker-compose.yml` are snapshotted alongside.
-Status: `/mnt/backups/pricemonitor/last-status.txt` and
-`journalctl -t pricemonitor-backup`.
+Status: `/var/lib/pricemonitor-backup/last-status.txt` (on the SD card, so it
+survives a missing drive; also copied to the drive's `last-status.txt`) and
+`journalctl -t pricemonitor-backup`. Each run also reports up or down to the
+`nagi-heartbeat` Worker (check `pi5ai2-pm-backup`, 26 h window), which Uptime
+Kuma polls, so a failed or skipped night alerts. The push token is
+`/etc/pricemonitor-backup/hb.token` (root, 0600); without it the backup still
+runs and logs "beat skipped". Worker side: `infra/home-network/nagi-heartbeat`.
+
+**Plug the drive into a black USB 2.0 port.** On a blue USB 3 port it
+negotiates SuperSpeed and then fails ("Read Capacity(10) failed", 0 B): that
+is why no backup was taken from 8 Oct to 25 Nov 2026.
 
 Install on a fresh host:
 
