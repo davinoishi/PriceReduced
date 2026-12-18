@@ -34,3 +34,26 @@ reports up or down to the home network's heartbeat Worker, which Kuma polls with
 paths were tested on the Pi against a local listener (failure, no token, success, Worker
 unreachable); a failed report never fails the backup. The Kuma side waits on a Worker deploy
 (T-165). Detail: `infra/home-network/MAKING-OF.md` Sessions 45–49. Nothing committed.
+
+## Session 3 — 18 Dec 2026: the backup worked and the alert said it hadn't
+
+Kuma #49 (pi5-ai2 Price Monitor backup) went down at 05:51 with a 503. The backup had run at
+03:36 and was fine: 17 items, 4,633 price points, integrity check ok. Only its report was lost.
+pi5-ai2's guest Wi-Fi was dropping and reconnecting from about 03:33, and Kuma's checks on
+pi5-ai2, the Nagi host and Toronto also failed between 03:34 and 03:38. The script's curl gave up after three
+retries 10 s apart (`beat not accepted: curl error`, the only such line since 25 Nov). The Worker
+then called the 17 Dec report stale at 26 h, as designed. So Session 2's "a failed report never
+fails the backup" was true, and still left a false alarm two hours later.
+
+`beat()` now tries once a minute, 31 times, and stops at once on a 4xx such as a wrong token.
+Test first, in `tests/test_backup_beat.py`, with a fake curl and sleep sharing a clock: the old
+script failed 4 of 6 (it gave up at 30 s of a 300 s outage), the new one passes 6 of 6, 80 of 80
+in the whole suite. One of those four old failures is the test's doing: the fake curl doesn't
+retry a 503 itself, and the real one did.
+
+Installed on pi5-ai2 (sha256 starts `47b7e545`, old one kept as `.bak-2026-12-18`) and run by
+hand at 09:10: backup ok, 4,638 points, report accepted first time. Not tested on the Pi: a real
+outage. Not looked into: why the Wi-Fi dropped.
+
+Confirmed after the entry above was written: Kuma #49 read `200 - OK` at 16:11:41 UTC (09:11 on
+the Pi), its first poll after the hand run, and 46 of 46 active monitors were up. Noted on T-127.

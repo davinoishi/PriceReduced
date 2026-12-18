@@ -21,14 +21,27 @@ LOCAL_STATUS=/var/lib/pricemonitor-backup/last-status.txt
 # Kuma itself. Never fails the backup: no token or no network just logs and moves on.
 HB_URL=https://nagi-heartbeat.davin-o.workers.dev/beat
 HB_TOKEN_FILE=/etc/pricemonitor-backup/hb.token
+# Try once a minute for about half an hour: the guest Wi-Fi can drop for minutes at a time,
+# and a lost report reads as a failed backup (18 Dec 2026).
+BEAT_TRIES=31
+BEAT_WAIT=60
 beat() {  # beat up|down "message"
     [ -r "$HB_TOKEN_FILE" ] || { logger -t pricemonitor-backup "beat skipped: no $HB_TOKEN_FILE"; return 0; }
-    local body code
+    local body code try
     body=$(python3 -c 'import json,sys; print(json.dumps({"checks":{"pi5ai2-pm-backup":{"status":sys.argv[1],"msg":sys.argv[2][:200]}}}))' "$1" "$2") || return 0
-    code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 --retry 3 --retry-delay 10 \
-        -H "Authorization: Bearer $(cat "$HB_TOKEN_FILE")" -H 'Content-Type: application/json' \
-        --data "$body" "$HB_URL") || code="curl error"
-    [ "$code" = "200" ] || logger -t pricemonitor-backup "beat not accepted: $code"
+    for ((try = 1; try <= BEAT_TRIES; try++)); do
+        code=$(curl -s -o /dev/null -w '%{http_code}' -m 20 \
+            -H "Authorization: Bearer $(cat "$HB_TOKEN_FILE")" -H 'Content-Type: application/json' \
+            --data "$body" "$HB_URL") || code="curl error"
+        case "$code" in
+            200) [ "$try" -eq 1 ] || logger -t pricemonitor-backup "beat accepted on try $try"
+                 return 0 ;;
+            408|429) ;;
+            4??) break ;;  # a wrong token or check name: trying again won't help
+        esac
+        [ "$try" -eq "$BEAT_TRIES" ] || sleep "$BEAT_WAIT"
+    done
+    logger -t pricemonitor-backup "beat not accepted: $code"
     return 0
 }
 

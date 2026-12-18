@@ -22,7 +22,8 @@ Status: `/var/lib/pricemonitor-backup/last-status.txt` (on the SD card, so it
 survives a missing drive; also copied to the drive's `last-status.txt`) and
 `journalctl -t pricemonitor-backup`. Each run also reports up or down to the
 `nagi-heartbeat` Worker (check `pi5ai2-pm-backup`, 26 h window), which Uptime
-Kuma polls, so a failed or skipped night alerts. The push token is
+Kuma polls, so a failed or skipped night alerts. If the network is down it
+tries again every minute for about half an hour. The push token is
 `/etc/pricemonitor-backup/hb.token` (root, 0600); without it the backup still
 runs and logs "beat skipped". Worker side: `infra/home-network/nagi-heartbeat`.
 
