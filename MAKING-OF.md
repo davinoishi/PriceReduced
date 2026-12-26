@@ -74,3 +74,22 @@ Both compare with a current version, and `>=` doesn't give one.
 
 Now one group takes every package, so it is one pull request a week. "No major versions" can't be promised in this repository
 until the versions are pinned, so the file says to read it before merging.
+
+### Later, 26 Dec: the next rebuild would not have started
+
+Testing Dependabot's first real pull request (#18, 14 packages) brought up something it didn't cause. A fresh image from `main`
+gets the same new versions, because `>=` takes the newest. That image stops at once:
+
+```
+ImportError: Modest backend is deprecated since selectolax 1.0.
+```
+
+The live app runs an image from 30 August and is fine. Any rebuild, for whatever reason, would have taken it down.
+
+With `selectolax` held below 1 the app started and both pages answered 200, and still 19 of 80 tests failed.
+WRONG THEORY: SQLAlchemy 2.1. With 2.0.59 the same 19 fail. It is `sqlmodel` 0.0.53: "Datetime values must have timezone information".
+The page looked healthy; saving a price check would have failed.
+
+Now `requirements.txt` names the exact versions the live app runs. Fresh image from that: starts, 80 of 80, as the live image.
+The packages those bring along are still free, 27 of them newer than live in this test. With exact versions Dependabot can also tell
+a small step from a big one, so "no major versions" works after all.
