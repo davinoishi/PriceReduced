@@ -57,3 +57,11 @@ outage. Not looked into: why the Wi-Fi dropped.
 
 Confirmed after the entry above was written: Kuma #49 read `200 - OK` at 16:11:41 UTC (09:11 on
 the Pi), its first poll after the hand run, and 46 of 46 active monitors were up. Noted on T-127.
+
+## Session 4 — 26 Dec 2026: Dependabot watches the Python packages
+
+Added `.github/dependabot.yml` on Davin's word, after the same step in Hawaiian Rummy: once a week, minor and patch versions in
+one pull request, no major ones. The Docker base image is left out, because a "minor" step there is a new Python version.
+
+Doubt written down before its first run: every line in `requirements.txt` says `>=`, and the newest version always satisfies
+that. Dependabot may have nothing to raise. The running image was built on 30 August and stays as it is until somebody builds it again.
