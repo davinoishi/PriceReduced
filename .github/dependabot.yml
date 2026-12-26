@@ -1,5 +1,7 @@
 version: 2
-# Major versions are left out: they need a person.
+# requirements.txt gives minimums (>=), so Dependabot has no current version to compare with.
+# It cannot tell minor from major here: rules by update type do nothing. One group for everything
+# keeps it to one pull request a week, and a big jump can be in it. Read it before merging.
 updates:
   - package-ecosystem: "pip"
     directory: "/"
@@ -8,11 +10,6 @@ updates:
       day: "monday"
     open-pull-requests-limit: 10
     groups:
-      minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
-    ignore:
-      - dependency-name: "*"
-        update-types:
-          - "version-update:semver-major"
+      python-packages:
+        patterns:
+          - "*"

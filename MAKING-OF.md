@@ -65,3 +65,12 @@ one pull request, no major ones. The Docker base image is left out, because a "m
 
 Doubt written down before its first run: every line in `requirements.txt` says `>=`, and the newest version always satisfies
 that. Dependabot may have nothing to raise. The running image was built on 30 August and stays as it is until somebody builds it again.
+
+### Correction to session 4, minutes later: ten pull requests, not none
+
+WRONG THEORY: with `>=` everywhere, Dependabot may have nothing to raise. It opened ten at once (#7 to #16), one for each package,
+and each only raises a minimum: `fastapi>=0.111` to `>=0.168.4`. The grouping and the "no major versions" rule did nothing.
+Both compare with a current version, and `>=` doesn't give one.
+
+Now one group takes every package, so it is one pull request a week. "No major versions" can't be promised in this repository
+until the versions are pinned, so the file says to read it before merging.
