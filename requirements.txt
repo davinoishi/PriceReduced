@@ -1,14 +1,14 @@
 # Exact versions, so that a rebuild gives the same app. With ">=" a build on 26 Dec 2026 did not start:
 # selectolax 1.0 dropped the module we import, and sqlmodel 0.0.53 refuses dates without a time zone.
-fastapi==0.141.1
-uvicorn[standard]==0.52.4
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
 sqlmodel==0.0.42
-httpx==0.28.1
+httpx==0.29.0
 extruct==0.18.0
 price-parser==0.5.1
 selectolax==0.4.11
-apscheduler==3.11.3
+apscheduler==3.11.4
 jinja2==3.1.6
-python-multipart==0.0.32
-pydantic-settings==2.15.0
-python-dotenv==1.2.3
+python-multipart==0.0.37
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
