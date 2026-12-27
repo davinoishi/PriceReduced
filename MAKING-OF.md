@@ -93,3 +93,21 @@ The page looked healthy; saving a price check would have failed.
 Now `requirements.txt` names the exact versions the live app runs. Fresh image from that: starts, 80 of 80, as the live image.
 The packages those bring along are still free, 27 of them newer than live in this test. With exact versions Dependabot can also tell
 a small step from a big one, so "no major versions" works after all.
+
+### Later, 26 Dec: live on the exact versions
+
+Dependabot's group pull request #20 (9 updates) is merged, and the live app was rebuilt from it at 16:59 MST. It had been running an old image.
+
+Old and new image ran side by side on a copy of the live database, without a network so that neither could check prices or call the LLM.
+39 pages and answers each. 21 were the same to the byte and 18 were not, with the same length: the fields in the JSON
+come out in a different order. Read as data, all values are equal.
+
+After the swap: 39 of 39 answer 200, 401 without the password, and the price sweep runs every five minutes.
+
+The first three live checks after the swap all said `no_price`. Not the update: those hotel items said so in 83 of 93 checks the week before.
+To be sure, eight items that normally have a price were checked with the new image on the database copy, LLM off: eight times the same price as live.
+
+### Later, 26 Dec: the base image is watched too
+
+Dependabot now also checks the Dockerfile. `python:3.12-slim` became `python:3.12.16-slim`, the version already running: without a patch number
+Dependabot has nothing to propose. New Python lines (3.13 and later) stay out, they need a person.

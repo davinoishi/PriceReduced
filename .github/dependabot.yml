@@ -19,3 +19,21 @@ updates:
       # Not known which version began it. Remove this when the models are changed.
       - dependency-name: "sqlmodel"
         versions: [">=0.0.43"]
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      docker-updates:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # A new Python line (3.13, 3.14) changes the app's language version: that needs a person.
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
