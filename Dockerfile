@@ -1,5 +1,5 @@
 # Single-service image. Builds on the Pi (aarch64) and locally (arm64/amd64).
-FROM python:3.12-slim
+FROM python:3.12.16-slim
 
 # extruct/lxml and selectolax ship wheels for common platforms, but keep a
 # compiler around in case a source build is needed on the Pi.
